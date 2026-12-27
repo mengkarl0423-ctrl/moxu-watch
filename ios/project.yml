@@ -1,0 +1,101 @@
+name: Moxu
+options:
+  bundleIdPrefix: com.moxu
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Moxu:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+      - path: Shared
+      - path: Assets.xcassets
+      - path: WebApp
+        type: folder
+        optional: true
+    dependencies:
+      - target: MoxuFocusWidget
+      - target: MoxuWatch
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moxu.study
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: NO
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 墨序
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.moxu.study
+            CFBundleURLSchemes:
+              - moxu
+  MoxuFocusWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MoxuFocusWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moxu.study.MoxuFocusWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+    info:
+      path: MoxuFocusWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 墨序专注
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  MoxuWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: MoxuWatch
+      - path: Shared
+      - path: WatchAssets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moxu.study.watchkitapp
+        SDKROOT: watchos
+        SUPPORTED_PLATFORMS: "watchos watchsimulator"
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: YES
+        SUPPORTS_MACCATALYST: NO
+    info:
+      path: MoxuWatch/Info.plist
+      properties:
+        CFBundleDisplayName: 墨序
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.moxu.study
+schemes:
+  Moxu:
+    build:
+      targets:
+        Moxu: all
+  MoxuWatch:
+    build:
+      targets:
+        MoxuWatch: all

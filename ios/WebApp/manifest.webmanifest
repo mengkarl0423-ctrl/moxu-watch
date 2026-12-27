@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "墨序 · 学习工作台",
+  "short_name": "墨序",
+  "description": "墨序 INK & ORDER：本地优先的学习计划、周历与番茄专注工具。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./?sharecode=62XTGIUICQ#dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F5",
+  "theme_color": "#1F1E1B",
+  "categories": ["productivity", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "今日学习",
+      "short_name": "今日",
+      "url": "./?sharecode=62XTGIUICQ#dashboard",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "每周计划",
+      "short_name": "计划",
+      "url": "./?sharecode=62XTGIUICQ#planner",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "专注",
+      "short_name": "专注",
+      "url": "./?sharecode=62XTGIUICQ#focus",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "数据备份",
+      "short_name": "备份",
+      "url": "./?sharecode=62XTGIUICQ#backup",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

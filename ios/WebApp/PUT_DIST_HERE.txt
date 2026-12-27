@@ -1,0 +1,6 @@
+Put the contents of the project `dist` folder here.
+
+1. Run `npm run build` in the project root.
+2. Copy everything inside `dist/` into this folder (index.html, sw.js, assets/, icons/ ...).
+3. Run `xcodegen generate` in `ios/` again if the folder was just created.
+4. Run the Moxu app and switch to "网页计时".
