@@ -96,7 +96,7 @@ final class FocusTimerEngine: ObservableObject {
             mode: phase,
             totalSeconds: totalSeconds,
             remainingSeconds: remainingSeconds,
-            endAtMs: isRunning ? endAt?.timeIntervalSince1970.multiplied(by: 1000) : nil,
+            endAtMs: isRunning ? endAt.map { $0.timeIntervalSince1970 * 1000 } : nil,
             completedToday: completedToday,
             taskTitle: taskTitle.isEmpty ? nil : taskTitle,
             subject: nil
