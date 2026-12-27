@@ -111,7 +111,7 @@ enum FocusFormat {
         date.formatted(
             Date.FormatStyle()
                 .hour(.twoDigits(amPM: .omitted))
-                .minute(.twoDigits(amPM: .omitted))
+                .minute(.twoDigits)
         )
     }
 
