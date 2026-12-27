@@ -1,0 +1,67 @@
+workflows:
+  moxu-ios-watch:
+    name: Moxu iOS & Apple Watch IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen & generate Xcode project
+        script: |
+          set -euo pipefail
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build Moxu iOS + Live Activity + Watch App (unsigned)
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/Moxu.xcodeproj \
+            -scheme Moxu \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Verify or build standalone Watch App & package IPAs
+        script: |
+          set -euo pipefail
+          APP_PATH="$CM_BUILD_DIR/build/DerivedData/Build/Products/Release-iphoneos/Moxu.app"
+          test -d "$APP_PATH"
+
+          if [ ! -d "$APP_PATH/Watch/MoxuWatch.app" ]; then
+            echo "Building MoxuWatch explicitly for watchOS..."
+            xcodebuild \
+              -project ios/Moxu.xcodeproj \
+              -scheme MoxuWatch \
+              -configuration Release \
+              -destination "generic/platform=watchOS" \
+              -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              build
+            mkdir -p "$APP_PATH/Watch"
+            cp -R "$CM_BUILD_DIR/build/DerivedData/Build/Products/Release-watchos/MoxuWatch.app" "$APP_PATH/Watch/"
+          fi
+
+          mkdir -p "$CM_BUILD_DIR/build/artifacts" "$CM_BUILD_DIR/build/full/Payload" "$CM_BUILD_DIR/build/lite/Payload"
+          cp -R "$APP_PATH" "$CM_BUILD_DIR/build/full/Payload/"
+          cp -R "$APP_PATH" "$CM_BUILD_DIR/build/lite/Payload/"
+
+          # Lite IPA strips Live Activity widget (2 App IDs: iPhone + Watch)
+          rm -rf "$CM_BUILD_DIR/build/lite/Payload/Moxu.app/PlugIns"
+
+          (cd "$CM_BUILD_DIR/build/full" && zip -qry "$CM_BUILD_DIR/build/artifacts/Moxu-Full-iOS-Watch-LiveActivity.ipa" Payload)
+          (cd "$CM_BUILD_DIR/build/lite" && zip -qry "$CM_BUILD_DIR/build/artifacts/Moxu-Lite-iOS-Watch.ipa" Payload)
+          ls -lh "$CM_BUILD_DIR/build/artifacts/"
+    artifacts:
+      - build/artifacts/*.ipa
