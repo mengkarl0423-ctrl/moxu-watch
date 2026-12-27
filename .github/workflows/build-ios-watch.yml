@@ -1,0 +1,108 @@
+name: Build Moxu iOS & Apple Watch IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ios-watch.yml"
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Moxu WebApp (if not pre-bundled)
+        run: |
+          if [ -f "ios/WebApp/index.html" ]; then
+            echo "Pre-bundled ios/WebApp/index.html detected, skipping npm build."
+          else
+            npm ci
+            npm run build
+            rm -rf ios/WebApp
+            mkdir -p ios/WebApp
+            cp -R dist/* ios/WebApp/
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Show Xcode & SDK info
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build Moxu iOS + Live Activity + Embedded Watch App (unsigned)
+        run: |
+          xcodebuild \
+            -project ios/Moxu.xcodeproj \
+            -scheme Moxu \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Verify or build standalone Watch App & ensure embedding
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Moxu.app"
+          test -d "$APP_PATH"
+          if [ ! -d "$APP_PATH/Watch/MoxuWatch.app" ]; then
+            echo "Building MoxuWatch explicitly for watchOS..."
+            xcodebuild \
+              -project ios/Moxu.xcodeproj \
+              -scheme MoxuWatch \
+              -configuration Release \
+              -destination "generic/platform=watchOS" \
+              -derivedDataPath build/DerivedData \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              build
+            mkdir -p "$APP_PATH/Watch"
+            cp -R "build/DerivedData/Build/Products/Release-watchos/MoxuWatch.app" "$APP_PATH/Watch/"
+          fi
+          echo "=== Bundle contents ==="
+          ls -la "$APP_PATH"
+          ls -la "$APP_PATH/Watch"
+          ls -la "$APP_PATH/PlugIns" || true
+
+      - name: Package Full & SideStore-Lite unsigned IPAs
+        run: |
+          mkdir -p build/artifacts build/full/Payload build/lite/Payload
+          cp -R "build/DerivedData/Build/Products/Release-iphoneos/Moxu.app" build/full/Payload/
+          cp -R "build/DerivedData/Build/Products/Release-iphoneos/Moxu.app" build/lite/Payload/
+
+          # Strip Live Activity widget extension in Lite IPA (2 App IDs total: iPhone + Watch)
+          rm -rf build/lite/Payload/Moxu.app/PlugIns
+
+          (cd build/full && zip -qry "../artifacts/Moxu-Full-iOS-Watch-LiveActivity.ipa" Payload)
+          (cd build/lite && zip -qry "../artifacts/Moxu-Lite-iOS-Watch.ipa" Payload)
+          ls -lh build/artifacts/
+
+      - name: Upload IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moxu-iOS-Watch-IPAs
+          path: build/artifacts/*.ipa
+          retention-days: 30
